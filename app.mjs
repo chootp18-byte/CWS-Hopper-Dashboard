@@ -42,7 +42,7 @@ function renderFacilities(){
   $('data-error').textContent=dataError;$('data-error').hidden=!dataError;
   $('facilities').innerHTML=Object.entries(data).map(([facility,rows])=>{
     const latest=rows.at(-1);
-    if(!latest)return `<article class="facility"><small>${facility} / SOURCE REPORT</small><h3>${names[facility]}</h3>${feedingStatusHTML(null)}<p class="warning">No valid measured report available.</p><p>Estimates unavailable. Check the report source.</p></article>`;
+    if(!latest)return `<article class="facility"><div class="facility-head"><div><small>${facility} / SOURCE REPORT</small><h3>${names[facility]}</h3></div></div>${feedingStatusHTML(null)}<p class="warning">No valid measured report available.</p><p>Estimates unavailable. Check the report source.</p></article>`;
     const age=Math.floor((Date.now()-latest.ts)/60000);
     const stale=Date.now()-latest.ts>STALE_MS,future=age<0;
     const facilityLoads=loads.filter(l=>l.facility===facility);
@@ -56,12 +56,12 @@ function renderFacilities(){
       ? `Holding the reported inventory less ${fmt(estimate.removed)} lb hauled since the report. Assumes feeding has remained off.`
       : `Estimated production: ${fmt(estimate.rate)} lb/hour. Added back ${fmt(estimate.addedBack)} lb hauled between readings; subtracted ${fmt(estimate.removed)} lb hauled since the latest report.`;
     return `<article class="facility" data-plant="${facility}">
-      <div class="heading"><small>${facility} / SOURCE REPORT</small><span class="pill ${stale||future?'attention':''}">${future?'Check timestamp':stale?'Stale report':'Current report'}</span></div>
-      <h3>${names[facility]}</h3>${feedingStatusHTML(latest,Date.now(),!!dataError)}<p class="muted source-time" data-measured-at="${latest.ts}">Reported ${stamp(latest.ts)}${future?'':` · ${age} minutes ago`}</p>
+      <div class="facility-head"><div><small>${facility} / SOURCE REPORT</small><h3>${names[facility]}</h3></div><span class="pill ${stale||future?'attention':''}">${future?'Check timestamp':stale?'Stale report':'Current report'}</span></div>
+      ${feedingStatusHTML(latest,Date.now(),!!dataError)}<p class="muted source-time" data-measured-at="${latest.ts}">Reported ${stamp(latest.ts)}${future?'':` · ${age} minutes ago`}</p>
       ${stale||future?`<p class="warning">${future?'Source timestamp is in the future.':'Report overdue.'} Confirm site conditions before dispatch.</p>`:''}
       <div class="hoppers">${[latest.h1,latest.h2].map((weight,i)=>{
         const pct=weight/CAPACITY[facility][i]*100;
-        return `<div><small>HOPPER ${i+1}</small><div class="weight">${fmt(weight)} <span>lb</span></div><div class="bar"><i class="${pct>=80?'high':''}" style="width:${Math.min(pct,100)}%"></i></div><p class="hopper-meta">${pct.toFixed(1)}% · ${fmt(CAPACITY[facility][i])} lb full</p>${pct>=80?`<p class="warning">${pct>=100?'At / above full threshold':'High fill'}</p>`:''}</div>`;
+        return `<div class="hopper"><div class="hopper-top"><small>HOPPER ${i+1}</small><span class="hopper-pct">${pct.toFixed(1)}%</span></div><div class="weight">${fmt(weight)} <span>lb</span></div><div class="bar" role="meter" aria-label="Hopper ${i+1} fill" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(pct,100).toFixed(1)}"><i class="${pct>=80?'high':''}" style="width:${Math.min(pct,100)}%"></i></div><p class="hopper-meta">${fmt(CAPACITY[facility][i])} lb full</p>${pct>=80?`<p class="warning">${pct>=100?'At / above full threshold':'High fill'}</p>`:''}</div>`;
       }).join('')}</div>
       ${timing}
       ${feedTankHTML(facility,rows,Date.now(),{sourceReadFailed:!!dataError})}

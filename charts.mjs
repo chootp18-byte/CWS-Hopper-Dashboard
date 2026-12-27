@@ -6,9 +6,9 @@ export function trendSVG(rows, capacity, kind='weight') {
   const min=rows[0].ts,max=rows.at(-1).ts;
   const ceiling=kind==='weight'?Math.max(...capacity,...rows.flatMap(r=>[r.h1,r.h2]))*1.12:Math.max(12,...rows.map(r=>r.feedTank))*1.1;
   const x=t=>left+(max===min?.5:(t-min)/(max-min))*(width-left-right),y=n=>height-bottom-n/ceiling*(height-top-bottom);
-  const series=kind==='weight'?[['h1','#287764','Hopper 1'],['h2','#6475ba','Hopper 2']]:[['feedTank','#287764','Feed tank']];
+  const series=kind==='weight'?[['h1','#87d0b5','Hopper 1'],['h2','#b6beff','Hopper 2']]:[['feedTank','#87d0b5','Feed tank']];
   let content='';
-  for(let i=0;i<=4;i++){const n=ceiling*i/4;content+=`<line x1="${left}" x2="${width-right}" y1="${y(n)}" y2="${y(n)}" stroke="#e3eae5"/><text x="${left-8}" y="${y(n)+4}" text-anchor="end">${kind==='weight'?Math.round(n/1000)+'k':n.toFixed(1)}</text>`;}
+  for(let i=0;i<=4;i++){const n=ceiling*i/4;content+=`<line x1="${left}" x2="${width-right}" y1="${y(n)}" y2="${y(n)}" stroke="#3a3a3a"/><text x="${left-8}" y="${y(n)+4}" text-anchor="end">${kind==='weight'?Math.round(n/1000)+'k':n.toFixed(1)}</text>`;}
   if(kind==='weight')capacity.forEach((n,i)=>{content+=`<line x1="${left}" x2="${width-right}" y1="${y(n)}" y2="${y(n)}" stroke="${series[i][1]}" stroke-dasharray="5 5" opacity=".6"/>`;});
   for(const [key,color,name]of series){
     content+=`<polyline points="${rows.map(r=>`${x(r.ts)},${y(r[key])}`).join(' ')}" fill="none" stroke="${color}" stroke-width="2.5"/>`;
